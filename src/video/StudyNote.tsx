@@ -90,7 +90,7 @@ export function SceneFrame({ scene, previous, index, count }: {
   return (
     <AbsoluteFill className="film">
       <div className="film-head">
-        <span>수달점의 개발 노트</span>
+        <span>개발 노트</span>
         <span>{twoDigits(index + 1)} / {twoDigits(count)}</span>
       </div>
       <div className="film-content">
@@ -115,7 +115,7 @@ export function SceneFrame({ scene, previous, index, count }: {
         after={character(scene, frame)}
       />
       <div className="film-footer">
-        <span>SUDALJEOM</span>
+        <span>AI Video Studio</span>
         <div>
           {Array.from({ length: count }, (_, i) => (
             <i key={i} className={i === index ? 'on' : ''} />

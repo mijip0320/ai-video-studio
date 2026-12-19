@@ -11,7 +11,7 @@ export async function readProject(file: File): Promise<Project> {
   }
   const result = projectSchema.safeParse(data)
   if (!result.success)
-    throw new Error('수달점 프로젝트 v1 형식과 장면 데이터를 확인해 주세요.')
+    throw new Error('AI Video Studio 프로젝트 v1 형식과 장면 데이터를 확인해 주세요.')
   return result.data
 }
 
@@ -22,7 +22,7 @@ export function saveProject(project: Project) {
   const url = URL.createObjectURL(file)
   const link = document.createElement('a')
   link.href = url
-  link.download = (project.title.trim() || '수달점 프로젝트') + '.json'
+  link.download = (project.title.trim() || 'AI Video Studio 프로젝트') + '.json'
   link.click()
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

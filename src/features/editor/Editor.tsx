@@ -92,7 +92,7 @@ export function Editor() {
           <span className="brand-icon" aria-hidden="true">
             ▸
           </span>
-          수달점 <span>편집기</span>
+          AI Video <span>Studio</span>
         </div>
         <div className="actions">
           <button onClick={() => input.current?.click()}>열기</button>

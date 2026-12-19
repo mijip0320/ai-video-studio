@@ -406,6 +406,11 @@ input[type='checkbox'] {
     margin-bottom: 14px;
   }
 }
+@media (max-width: 350px) {
+  .actions button {
+    padding-inline: 8px;
+  }
+}
 
 .inspector, .inspector fieldset, .motion-fields label {
   min-width: 0;
