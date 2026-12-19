@@ -1,8 +1,10 @@
 .film {
+  --film-mono: 'Courier', ui-monospace, monospace;
   background: #e5f3d4;
   color: #1f352d;
   padding: 84px 76px 68px;
   font-family: 'Inter', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-synthesis: none;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -30,9 +32,7 @@
   overflow: hidden;
 }
 .film-kicker {
-  font:
-    700 26px/1.2 ui-monospace,
-    monospace;
+  font: 700 26px/1.2 var(--film-mono);
   letter-spacing: 5px;
   color: #537148;
 }
@@ -111,7 +111,7 @@
   color: #e6efe5;
   border-radius: 26px;
   padding: 32px 16px;
-  font-family: ui-monospace, monospace;
+  font-family: var(--film-mono);
 }
 .film-code-line {
   position: relative;
@@ -157,9 +157,7 @@
   overflow-wrap: anywhere;
 }
 .film-steps b {
-  font:
-    32px ui-monospace,
-    monospace;
+  font: 32px var(--film-mono);
   color: #56794b;
   margin-right: 32px;
 }
@@ -195,9 +193,7 @@
   overflow-wrap: anywhere;
 }
 .film-footer {
-  font:
-    700 23px ui-monospace,
-    monospace;
+  font: 700 23px var(--film-mono);
   letter-spacing: 4px;
   border-top: 3px solid #213d3040;
   padding-top: 28px;

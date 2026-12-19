@@ -70,3 +70,7 @@ export function sceneStart(scenes: Scene[], index: number) {
     .slice(0, index)
     .reduce((frames, scene) => frames + scene.durationInFrames, 0)
 }
+
+export function scenePosterFrame(scenes: Scene[], index: number) {
+  return sceneStart(scenes, index) + scenes[index].posterFrame
+}

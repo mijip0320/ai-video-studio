@@ -88,7 +88,7 @@ export function SceneFrame({ scene, previous, index, count }: {
     (scene.layout === 'notice' || (scene.layout === 'steps' && previous.body === scene.body))
 
   return (
-    <AbsoluteFill className="film">
+    <AbsoluteFill className="film" lang="ko">
       <div className="film-head">
         <span>개발 노트</span>
         <span>{twoDigits(index + 1)} / {twoDigits(count)}</span>

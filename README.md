@@ -19,7 +19,7 @@ AI Video Studio는 **짧은 영상을 장면별로 만들고 다듬는 로컬 �
 
 두 흐름 모두 같은 스토리보드에서 원하는 부분만 고칠 수 있도록 설계합니다. 예를 들어 “3장 말풍선만 줄여 줘”라고 요청하면 직접 고친 코드와 다른 장면의 모션은 유지하는 것이 목표입니다.
 
-현재는 **Phase 0 모션 편집을 완료**하고 Phase 1 파일 출력을 준비하고 있습니다. AI 초안 생성, 원본 영상 업로드, MP4·PNG 출력과 CapCut 연동은 아직 지원하지 않습니다. 단계별 작업과 완료 기준은 [개발 로드맵](docs/ROADMAP.md)에서 관리합니다.
+현재 **Phase 1-1까지 완료**해 터미널에서 기본 예제의 대표 화면 한 장을 PNG로 출력할 수 있습니다. 편집기에서 MP4·PNG 내보내기, AI 초안 생성, 원본 영상 업로드와 CapCut 연동은 아직 지원하지 않습니다. 단계별 작업과 완료 기준은 [개발 로드맵](docs/ROADMAP.md)에서 관리합니다.
 
 ## 빠른 시작
 
@@ -68,18 +68,29 @@ pnpm dev
 
 React와 TypeScript로 편집 화면을 만들고, Remotion Player로 장면 데이터를 재생합니다. 편집기와 영상 템플릿은 같은 프로젝트 형식을 사용합니다. SVG 캐릭터의 자세는 현재 프레임에서 계산하므로 재생 위치를 바꿔도 같은 프레임에서 같은 자세를 확인할 수 있습니다.
 
+### 예제 PNG 출력
+
+저장소 루트에서 `pnpm render:still`을 실행하면 기본 예제 3장 ‘한 줄로 설명’의 대표 화면이 `out/study-note-285.png`에 저장됩니다. 전체 영상에서 0부터 센 285번 프레임이며 크기는 1080 × 1920입니다. 이 명령은 편집기에서 수정 중인 내용과 별개로 기본 예제를 사용하며, 다시 실행하면 같은 경로의 검증용 PNG를 덮어씁니다.
+
+macOS에서는 응용 프로그램 폴더의 Google Chrome을 우선 사용합니다. 해당 경로에 Chrome이 없으면 Remotion이 처음 실행할 때 Chrome for Testing을 내려받습니다.
+
+### 코드와 명령
+
 | 경로 | 역할 |
 | --- | --- |
 | [src/features/editor/](src/features/editor/) | 스토리보드, 장면 편집, 모션 라이브러리, 플레이어 제어 |
 | [src/project/](src/project/) | Zod 기반 프로젝트 검증, 동작별 시간 계산, 예제, JSON 저장·열기 |
 | [src/video/StudyNote.tsx](src/video/StudyNote.tsx) | 장면 순서와 전환, 코드 강조, 수달점 배치 |
+| [src/render/index.tsx](src/render/index.tsx) · [scripts/render-still.mjs](scripts/render-still.mjs) | Remotion 컴포지션 등록과 예제 PNG 출력 |
 | [src/video/Otter.tsx](src/video/Otter.tsx) · [otter/](src/video/otter/) | 몸·얼굴·팔다리·소품과 효과의 프레임별 애니메이션 |
 | [tests/motion.test.mjs](tests/motion.test.mjs) | 저장 형식 호환성, 동작 선택과 시간 배분, SVG 렌더링과 보행·점프 검사 |
+| [tests/poster.test.mjs](tests/poster.test.mjs) | 예제 길이와 장면 순서·길이 변경 후 대표 프레임 검사 |
 
 프로젝트 v1 JSON은 첫 동작을 `character.pose`에, 이후 동작을 `character.next`에 저장합니다. 기존 단일 동작 프로젝트도 열 수 있습니다. 이전 버전의 편집기에서 새 동작을 읽지 못할 수 있으므로 원본을 별도로 보관하세요.
 
 | 명령 | 용도 |
 | --- | --- |
 | `pnpm test` | 모션과 프로젝트 데이터 테스트 |
+| `pnpm render:still` | 기본 예제의 ‘한 줄로 설명’ 장면을 PNG 한 장으로 출력 |
 | `pnpm build` | TypeScript 타입 검사 및 Vite 웹앱 빌드 |
 | `pnpm preview` | 빌드된 웹앱을 로컬에서 미리보기 |

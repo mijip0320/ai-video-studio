@@ -7,6 +7,7 @@ import {
   HEIGHT,
   WIDTH,
   layoutNames,
+  scenePosterFrame,
   sceneStart,
   type Project,
   type Scene,
@@ -55,7 +56,7 @@ export function Editor() {
 
   function select(list: Scene[], next: number) {
     setActiveId(list[next].id)
-    setJump({ frame: sceneStart(list, next) + list[next].posterFrame })
+    setJump({ frame: scenePosterFrame(list, next) })
   }
   function update(patch: Partial<Scene>) {
     const list = scenes.map((s) => (s.id === scene.id ? { ...s, ...patch } : s))
