@@ -107,3 +107,47 @@ test('fixed-only clips hold the last pose and invalid settings are rejected', as
     assert.equal(projectSchema.safeParse(project(options)).success, false)
   }
 })
+
+test('walk and run keep paws behind the belly and plant alternate feet without sliding', async () => {
+  const { gaitAt } = await load('video/otter/Limbs.tsx')
+  for (const pose of ['walk', 'run']) {
+    const running = pose === 'run'
+    const step = running ? 6 : 10
+    const action = resolveMotion(scene, { pose })
+    const svg = renderToStaticMarkup(createElement(Otter, {
+      ...action, frame: 18, durationInFrames: 60, first: false,
+    }))
+    assert.match(svg, /data-part="moving-feet".*data-part="body"/s)
+    for (let t = 0; t < 30; t += step) {
+      const start = gaitAt(t, running)
+      const mid = gaitAt(t + step / 2, running)
+      const end = gaitAt(t + step, running)
+      const [planted, raised] = (t / step) % 2 === 0 ? ['right', 'left'] : ['left', 'right']
+      assert.equal(start[planted].x, mid[planted].x)
+      assert.equal(mid[planted].x, end[planted].x)
+      assert.ok(mid[raised].y < mid[planted].y)
+      assert.equal(mid[planted].y < start[planted].y, running)
+      assert.equal(end.left.y, end.right.y)
+    }
+    assert.deepEqual(gaitAt(30, running), gaitAt(60, running))
+  }
+})
+
+test('jump raises both short paws together without changing their length', async () => {
+  const { Arms } = await load('video/otter/Limbs.tsx')
+  const pawsAt = lift => {
+    const svg = renderToStaticMarkup(createElement(Arms, {
+      pose: 'jump', time: 15, lift, stride: 0, reach: 0,
+    }))
+    const paws = [...svg.matchAll(/<path d="([^"]+)" transform="([^"]+)"/g)]
+    assert.equal(paws.length, 2)
+    assert.equal(paws[0][1], paws[1][1])
+    return paws
+  }
+  const landed = pawsAt(0)
+  const peak = pawsAt(1)
+  for (const i of [0, 1]) {
+    assert.equal(landed[i][1], peak[i][1])
+    assert.notEqual(landed[i][2], peak[i][2])
+  }
+})

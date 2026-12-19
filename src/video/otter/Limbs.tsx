@@ -1,22 +1,62 @@
 import type { Pose } from '../../project/motion'
 import { Shine } from './Effect'
 
-// Four hand-drawn foot shapes form a small vector sprite cycle. The planted
-// foot moves back while the other lifts, swings forward and touches down.
-const steps = [
-  'M117 176 Q115 190 101 186 Q85 187 85 197 Q85 203 113 201 Q127 200 133 180',
-  'M119 177 L128 191 Q111 191 111 200 L141 200 Q147 192 134 177',
-  'M121 176 Q145 199 158 181 L151 170 Q142 181 132 169',
-  'M119 179 Q100 171 94 181 Q89 192 114 194 L132 181',
-]
+// Both paws stay behind the torso. Their soles use ground coordinates so
+// the supporting paw doesn't slide or rise with the body during a step.
+export function gaitAt(time: number, running: boolean) {
+  const count = running ? 5 : 3
+  const phase = Math.min(count, time / (running ? 6 : 10))
+  const step = Math.floor(phase)
+  const progress = phase - step
+  const arc = Math.sin(progress * Math.PI)
+  const travel = (t: number) => {
+    const fraction = Math.max(0, Math.min(count, t)) / count
+    return 12 - (running ? 74 : 56) * (1 - Math.cos(Math.PI * fraction)) / 2
+  }
+  const landing = (n: number) => travel(n >= count - 1 ? count : n + .5)
+  const air = running ? 4 * arc ** 2 : 0
+  const x = travel(phase)
+  function foot(side: number) {
+    const swinging = step % 2 === side && step < count
+    const from = landing(step - 1)
+    const to = landing(step + 1)
+    const planted = landing(step)
+    const dx = swinging ? from + (to - from) * (1 - Math.cos(progress * Math.PI)) / 2 : planted
+    const height = swinging ? arc * (running ? 12 : 7) : 0
+    const pitch = swinging ? Math.sin(2 * Math.PI * progress) * (running ? 23 : 13) : 0
+    return { x: dx, y: 201 - height - air, pitch }
+  }
+  return {
+    x, left: foot(0), right: foot(1),
+    bob: -13 - (running ? 8 : 3) * arc,
+    lean: running ? -8 * Math.min(1, count - phase) : 0,
+    stride: (running ? .8 : .65) * Math.sin(phase * Math.PI),
+  }
+}
 
-export function Feet({ step, jump }: { step: number | null; jump: number }) {
-  if (step !== null) return (
-    <>
-      <path d={steps[(step + 2) % 4]} transform="translate(23 -1)" fill="#966346"/>
-      <path d={steps[step]} />
-    </>
+export function MovingFeet({ gait }: { gait: ReturnType<typeof gaitAt> }) {
+  function leg(hip: number, foot: typeof gait.left, color: string) {
+    const top = hip + gait.x
+    const end = hip + foot.x
+    const y = foot.y
+    return (
+      <path fill={color} transform={`rotate(${foot.pitch} ${end} ${y - 12})`}
+        d={`M${top - 8} 160
+          Q${top - 8} 174 ${end - 7} ${y - 15}
+          C${end - 22} ${y - 13} ${end - 23} ${y} ${end - 10} ${y}
+          H${end + 2} Q${end + 12} ${y} ${end + 9} ${y - 12}
+          L${top + 8} 160Z`}/>
+    )
+  }
+  return (
+    <g data-part="moving-feet">
+      {leg(116, gait.left, '#966346')}
+      {leg(169, gait.right, '#ad7556')}
+    </g>
   )
+}
+
+export function Feet({ jump }: { jump: number }) {
   return (
     <>
       <path transform={`rotate(${-18 * jump} 120 182)`} d="M107 181 C93 182 90 196 99 199 Q114 203 125 198 Q130 192 122 187" />
@@ -55,6 +95,17 @@ function Keyboard({ phase }: { phase: number }) {
 const paw = 'M129 136 Q116 139 99 131 C88 123 79 126 80 134 Q75 141 87 147 Q106 158 127 153'
 const relaxed = 'M124 139 Q116 138 108 145 Q103 148 99 143 C90 130 82 139 85 149 Q89 168 108 162 Q117 160 126 153'
 
+// Rotate the same bent paw at both shoulders to keep its length constant.
+function ShortArms({ left, right }: { left: number; right: number }) {
+  const pawShape = 'M-8 1 Q-8 8 -14 11 C-24 17 -15 31 -5 25 Q10 17 9 3'
+  return (
+    <>
+      <path d={pawShape} transform={`translate(113 137) rotate(${left})`} fill="#996346"/>
+      <path d={pawShape} transform={`translate(161 136) rotate(${right})`}/>
+    </>
+  )
+}
+
 function WavingPaw({ time }: { time: number }) {
   // Pivot only the short forearm. The elbow stays beside the chest.
   const angle = -31 - 22 * Math.cos(time * Math.PI / 10)
@@ -76,16 +127,30 @@ function WavingPaw({ time }: { time: number }) {
   )
 }
 
-type Props = { pose: Pose; time: number; stride: number; reach: number }
+type Props = { pose: Pose; time: number; stride: number; reach: number; lift: number }
 
-export function Arms({ pose, time, stride, reach }: Props) {
+export function Arms({ pose, time, stride, reach, lift }: Props) {
   const cycle = (period: number) => Math.sin(time * 2 * Math.PI / period)
+  if (pose === 'walk' || pose === 'run') {
+    return <ShortArms left={14 - stride * 36} right={stride * 36 - 22}/>
+  }
+  if (pose === 'jump') {
+    const raise = lift * 70
+    return <ShortArms left={8 + raise} right={-60 - raise}/>
+  }
+  if (pose === 'aha') {
+    const raise = Math.sin(Math.min(1, time / 13) * Math.PI / 2)
+    return <ShortArms left={12} right={-34 - 131 * raise}/>
+  }
+  if (pose === 'panic') {
+    const flutter = 36 * cycle(12)
+    return <ShortArms left={54 + flutter} right={-112 + flutter}/>
+  }
+
   const tap = cycle(10)
   const swing = cycle(18)
-  const lift = pose === 'jump' || pose === 'panic'
-  const swingArm = pose === 'explain' ? 15 + 20 * cycle(32) : 40 * stride
+  const swingArm = pose === 'explain' ? 15 + 20 * cycle(32) : 0
   const strike = Math.max(0, Math.cos(time * Math.PI / 14))
-  const farAngle = lift ? -95 + 20 * swing : -45 * stride
 
   if (pose === 'surprise') {
     // Keep the shoulders fixed while the paws meet just below the nose.
@@ -134,14 +199,9 @@ export function Arms({ pose, time, stride, reach }: Props) {
 
   return (
     <>
-      <path transform={`rotate(${farAngle} 161 136)`} d="M161 136 Q174 141 177 154 Q179 166 170 167 Q162 167 156 152"/>
+      <path d="M161 136 Q174 141 177 154 Q179 166 170 167 Q162 167 156 152"/>
       {pose === 'wave' ? (
         <WavingPaw time={time}/>
-      ) : pose === 'aha' || lift ? (
-        <g transform={`rotate(${(pose === 'aha' ? 5 : 21) * swing} 99 143)`}>
-          <path d="M118 141 Q89 153 75 115 C66 96 46 108 54 126 Q69 166 113 161"/>
-          <ellipse cx="64" cy="119" rx="6" ry="7" stroke="none" fill="#f5baa1"/>
-        </g>
       ) : pose === 'point' || pose === 'write' ? (
         <g transform={`rotate(${(1 - reach) * -36 + (pose === 'write' ? swing * 3 : 0)} 127 143)`}>
           <g transform={`translate(${pose === 'write' ? 16 + 10 * cycle(30) : 6} 110) rotate(20)`}><Pencil/></g>
