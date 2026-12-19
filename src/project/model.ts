@@ -1,13 +1,9 @@
 import { z } from 'zod'
+import { MAX_MOTIONS, minimumDuration, motionSchema } from './motion'
 
 export const FPS = 30
 export const WIDTH = 1080
 export const HEIGHT = 1920
-export const poseNames = {
-  peek: '고개 내밀기',
-  point: '연필로 짚기',
-  nod: '끄덕이기',
-} as const
 export const layoutNames = {
   notice: '알림',
   code: '코드',
@@ -28,12 +24,20 @@ const sceneSchema = z
       .min(FPS)
       .max(FPS * 60),
     posterFrame: z.number().int().nonnegative(),
-    character: z.object({
+    character: motionSchema.extend({
       visible: z.boolean(),
-      pose: z.enum(['peek', 'point', 'nod']),
+      next: z.array(motionSchema).max(MAX_MOTIONS - 1).optional(),
       speech: z.string().max(160),
     }),
   })
+  .refine(
+    s => {
+      const motions = [s.character, ...(s.character.next ?? [])]
+      return minimumDuration(motions) <= s.durationInFrames &&
+        motions.every(m => !m.frames || m.frames >= 3 * (m.repeats ?? 1))
+    },
+    '동작 길이가 장면 길이를 초과합니다.',
+  )
   .refine(
     (s) => s.posterFrame < s.durationInFrames,
     '대표 프레임이 장면 범위를 벗어났습니다.',

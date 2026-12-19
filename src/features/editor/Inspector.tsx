@@ -1,13 +1,18 @@
-import { FPS, layoutNames, poseNames, type Scene } from '../../project/model'
+import { FPS, layoutNames, type Scene } from '../../project/model'
+import { minimumDuration, motionsOf } from '../../project/motion'
+import { MotionEditor } from './MotionEditor'
 
 type Props = {
+  pause: () => void
+  seek: (frame: number) => void
   scene: Scene
   update: (patch: Partial<Scene>) => void
   setPoster: () => void
 }
 
-export function Inspector({ scene, update, setPoster }: Props) {
+export function Inspector({ scene, update, setPoster, seek, pause }: Props) {
   const character = scene.character
+  const minLength = Math.max(FPS, minimumDuration(motionsOf(character)))
   const patchCharacter = (patch: Partial<Scene['character']>) =>
     update({ character: { ...character, ...patch } })
   return (
@@ -98,25 +103,9 @@ export function Inspector({ scene, update, setPoster }: Props) {
         </label>
         {character.visible && (
           <>
+            <MotionEditor scene={scene} setCharacter={character => update({ character })} pause={pause} seek={seek} />
             <label>
-              포즈
-              <select
-                value={character.pose}
-                onChange={(e) =>
-                  patchCharacter({
-                    pose: e.target.value as typeof character.pose,
-                  })
-                }
-              >
-                {Object.entries(poseNames).map(([key, name]) => (
-                  <option key={key} value={key}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              말풍선
+              장면 기본 말풍선
               <textarea
                 rows={2}
                 maxLength={160}
@@ -133,13 +122,13 @@ export function Inspector({ scene, update, setPoster }: Props) {
           재생 길이 (프레임)
           <input
             type="number"
-            min={FPS}
+            min={minLength}
             max={FPS * 60}
             key={scene.id + '-' + scene.durationInFrames}
             defaultValue={scene.durationInFrames}
             onBlur={(e) => {
               const value = e.target.valueAsNumber
-              if (!Number.isInteger(value) || value < FPS || value > FPS * 60) {
+              if (!Number.isInteger(value) || value < minLength || value > FPS * 60) {
                 e.target.value = String(scene.durationInFrames)
                 return
               }
@@ -153,6 +142,7 @@ export function Inspector({ scene, update, setPoster }: Props) {
             }}
           />
         </label>
+        {minLength > FPS && <p className="motion-hint">설정한 동작에 최소 {minLength}프레임이 필요해요.</p>}
         <div className="poster">
           <span>
             대표 프레임 <b>{scene.posterFrame}</b>

@@ -1,0 +1,183 @@
+.motion-editor .motion-detail {
+  width: 100%;
+  padding: 9px;
+  margin-bottom: 12px;
+  background: #edf5e4;
+  border-color: #bbd0ad;
+  font-size: 13px;
+}
+body:has(.motion-dialog[open]) {
+  overflow: hidden;
+}
+.motion-dialog {
+  width: min(940px, 95vw);
+  max-height: min(860px, 94dvh);
+  border: 0;
+  border-radius: 18px;
+  padding: 0;
+  color: #213d30;
+  background: #fffefa;
+  box-shadow: 0 16px 60px #18251c38;
+}
+.motion-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.motion-dialog::backdrop {
+  background: #0f241da3;
+}
+.motion-dialog header, .motion-dialog footer {
+  display: flex;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 10px;
+  font-size: 13px;
+}
+.motion-dialog header {
+  border-bottom: 1px solid #dce1d6;
+  justify-content: space-between;
+}
+.motion-dialog header button {
+  font-size: 22px;
+  line-height: 1;
+  border: none;
+  background: transparent;
+}
+.inspector .motion-dialog h2 {
+  margin: 0 0 4px;
+  border: none;
+  font-size: 19px;
+  padding: 0;
+}
+.motion-dialog header span {
+  color: #546759;
+  overflow-wrap: anywhere;
+}
+.motion-dialog footer {
+  border-top: 1px solid #dce1d6;
+}
+.motion-dialog footer span {
+  margin-right: auto;
+  font-variant-numeric: tabular-nums;
+}
+.motion-dialog footer [role=alert] {
+  color: #aa4728;
+}
+.motion-dialog footer button {
+  flex: none;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+.motion-dialog .apply-motion {
+  color: #fff;
+  background: #28563e;
+  border-color: #28563e;
+}
+.motion-body {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.motion-library, .motion-controls {
+  padding: 16px 20px;
+  min-width: 0;
+}
+.motion-controls, .library-grid {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.motion-controls {
+  border-left: 1px solid #dce1d6;
+  background: #f8faf5;
+}
+.motion-library {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.library-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.library-tabs button {
+  border-radius: 20px;
+  padding: 7px 12px;
+}
+.library-tabs [aria-pressed=true] {
+  color: white;
+  background: #28563e;
+  border-color: #28563e;
+}
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(99px, 1fr));
+  gap: 8px;
+  padding: 4px;
+}
+.library-grid button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  border-radius: 12px;
+  border-color: #dae1d7;
+  padding: 8px 4px;
+  word-break: keep-all;
+}
+.library-grid button[aria-pressed=true] {
+  border-color: #38704c;
+  background: #ebf6e3;
+  box-shadow: inset 0 0 0 1px #38704c;
+}
+.library-grid .film-otter {
+  width: 90%;
+  max-width: 96px;
+}
+.motion-preview.expanded {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  padding: 12px;
+  gap: 6px;
+}
+.expanded .preview-otter {
+  width: 100%;
+  aspect-ratio: 1.3;
+}
+.expanded .preview-otter > div {
+  flex-shrink: 0;
+
+}
+.expanded .align-left { justify-content: start; }
+.expanded .align-right { justify-content: end; }
+.expanded p {
+  background: white;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 8px 12px;
+  margin: 0;
+  grid-column: 1 / -1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.inspector .motion-dialog input[type=range] {
+  padding: 0;
+  accent-color: #28563e;
+  margin: 6px 0;
+}
+@media (max-width: 720px) {
+  .motion-body { display: block; overflow-y: auto; }
+  .motion-library, .motion-controls { padding: 12px; }
+  .library-tabs button { padding-inline: 8px; }
+  .library-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: 30dvh;
+    overscroll-behavior: auto;
+  }
+  .motion-dialog header, .motion-dialog footer { padding: 10px; }
+  .motion-dialog footer button { padding-inline: 10px; }
+}

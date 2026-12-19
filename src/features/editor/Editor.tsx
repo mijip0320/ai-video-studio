@@ -172,7 +172,7 @@ export function Editor() {
                   <span className="mini" aria-hidden="true">
                     <Thumbnail
                       component={SceneFrame}
-                      inputProps={{ scene: s, index: i, count: scenes.length }}
+                      inputProps={{ scene: s, previous: scenes[i - 1], index: i, count: scenes.length }}
                       durationInFrames={s.durationInFrames}
                       frameToDisplay={s.posterFrame}
                       compositionWidth={WIDTH}
@@ -238,6 +238,9 @@ export function Editor() {
             </div>
           </section>
           <Inspector
+            pause={() => player.current?.pause()}
+            key={scene.id}
+            seek={(frame) => setJump({ frame: sceneStart(scenes, index) + frame })}
             scene={scene}
             update={update}
             setPoster={() => {

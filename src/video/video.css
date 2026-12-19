@@ -36,6 +36,21 @@
   letter-spacing: 5px;
   color: #537148;
 }
+.note-full,
+.note-crop > div {
+  display: flow-root;
+}
+.note-track {
+  display: grid;
+}
+.note-crop {
+  min-height: 0;
+  overflow: hidden;
+}
+.film-code .note-crop {
+  /* Leave room beside the changing lines for the otter and pencil. */
+  overflow: visible;
+}
 .film h2 {
   font-size: 100px;
   line-height: 1.15;
@@ -98,7 +113,8 @@
   padding: 32px 16px;
   font-family: ui-monospace, monospace;
 }
-.film-code > div {
+.film-code-line {
+  position: relative;
   display: flex;
   padding: 8px 14px;
   line-height: 1.45;
@@ -115,9 +131,18 @@
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.film-code .highlight {
-  background: #375941;
-  color: #d4ff9a;
+.line-pointer {
+  position: absolute;
+  left: calc(100% - 6px);
+  top: 50%;
+  width: 206px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.film-otter {
+  overflow: visible;
+  display: block;
+  width: 100%;
 }
 .film-steps {
   list-style: none;
@@ -141,23 +166,30 @@
 .film-character {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 30px 0 52px;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 12px 0 104px;
 }
-.pose {
+.otter-slot {
   flex: none;
-  color: #435449;
-  background: #cde2bd;
-  border: 4px dashed #8fa988;
-  border-radius: 26px;
-  padding: 38px 16px;
-  font-size: 26px;
-  font-weight: 700;
+}
+.film-character.position-left {
+  flex-direction: row-reverse;
+}
+.position-left .speech {
+  border-radius: 26px 26px 26px 5px;
+}
+.film-character.position-center {
+  flex-direction: column;
+}
+.film-character .speech {
+  min-width: 0;
+  white-space: pre-wrap;
 }
 .speech {
   background: #fffef7;
   padding: 28px 30px;
-  border-radius: 26px 26px 26px 5px;
+  border-radius: 26px 26px 5px 26px;
   font-size: 40px;
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -182,4 +214,14 @@
 }
 .film-footer .on {
   background: #3d674e;
+}
+.line-underline {
+  position: absolute;
+  bottom: 2px;
+  left: 66px;
+  right: 12px;
+  height: 4px;
+  background: #efc762;
+  border-radius: 2px;
+  transform-origin: right;
 }
