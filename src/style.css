@@ -3,9 +3,32 @@
   color: #1d3029;
   background: #f5f5ef;
   font-synthesis: none;
+  scrollbar-gutter: stable;
 }
 * {
   box-sizing: border-box;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+@media (forced-colors: none) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    background: #799281 padding-box;
+    border-radius: 12px;
+    min-height: 32px;
+  }
+  ::-webkit-scrollbar-thumb:hover { background-color: #456950; }
+  ::-webkit-scrollbar-thumb:active { background-color: #28563e; }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #799281 transparent;
+    }
+  }
 }
 body {
   margin: 0;
@@ -163,7 +186,7 @@ summary {
   overflow: hidden;
 }
 .section-head,
-.inspector h2 {
+.inspector > h2 {
   padding: 18px;
   border-bottom: 1px solid #dce1d6;
 }
@@ -251,7 +274,7 @@ h2 {
 .inspector {
   padding: 0 16px 16px;
 }
-.inspector h2 {
+.inspector > h2 {
   margin: 0 -16px 16px;
 }
 .inspector label,
@@ -362,9 +385,13 @@ input[type='checkbox'] {
   .scene-list {
     display: flex;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 12px;
   }
   .scene-card {
     flex: 1 0 125px;
+    scroll-snap-align: start;
   }
   .mini {
     width: 30px;
@@ -502,5 +529,14 @@ input[type='checkbox'] {
   .preview, .story {
     position: sticky;
     top: 12px;
+  }
+  .story {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 24px);
+  }
+  .story .scene-list {
+    overflow-y: auto;
+    scroll-padding-block: 12px;
   }
 }

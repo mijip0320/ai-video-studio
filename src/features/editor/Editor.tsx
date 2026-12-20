@@ -14,6 +14,7 @@ import {
 } from '../../project/model'
 import { SceneFrame, StudyNote } from '../../video/StudyNote'
 import { Inspector } from './Inspector'
+import { ExportMenu } from './ExportMenu'
 
 const ordinal = (index: number) => String(index + 1).padStart(2, '0')
 
@@ -23,6 +24,8 @@ export function Editor() {
   const [message, setMessage] = useState('')
   const [jump, setJump] = useState<{ frame: number } | null>(null)
   const player = useRef<PlayerRef>(null)
+  const frameNumber = useRef<HTMLElement>(null)
+  const selectedCard = useRef<HTMLButtonElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const { scenes } = project
   const index = Math.max(
@@ -31,6 +34,21 @@ export function Editor() {
   )
   const scene = scenes[index]
   const total = sceneStart(scenes, scenes.length)
+
+  useLayoutEffect(() => {
+    // Follow playback inside the storyboard without moving the page or the player.
+    const card = selectedCard.current
+    const list = card?.parentElement
+    if (!card || !list) return
+    const item = card.getBoundingClientRect()
+    const bounds = list.getBoundingClientRect()
+    const left = item.left - bounds.left
+    const top = item.top - bounds.top
+    list.scrollBy({
+      left: left < 0 ? left : Math.max(0, left + item.width - list.clientWidth),
+      top: top < 0 ? top : Math.max(0, top + item.height - list.clientHeight),
+    })
+  }, [scene.id, index])
 
   useLayoutEffect(() => {
     if (jump) {
@@ -42,7 +60,13 @@ export function Editor() {
   useEffect(() => {
     const p = player.current
     if (!p) return
+    // Keep the export frame in sync without re-rendering all thumbnails during playback.
+    const showFrame = (frame: number) => {
+      if (frameNumber.current) frameNumber.current.textContent = String(frame)
+    }
+    showFrame(p.getCurrentFrame())
     const follow = ({ detail }: { detail: { frame: number } }) => {
+      showFrame(detail.frame)
       let end = 0
       const current = scenes.find((s) => {
         end += s.durationInFrames
@@ -98,7 +122,6 @@ export function Editor() {
         <div className="actions">
           <button onClick={() => input.current?.click()}>열기</button>
           <button
-            className="primary"
             onClick={() => {
               saveProject(project)
               setMessage('프로젝트 JSON 다운로드를 요청했습니다.')
@@ -106,6 +129,7 @@ export function Editor() {
           >
             JSON 저장
           </button>
+          <ExportMenu project={project} player={player} />
           <input
             ref={input}
             type="file"
@@ -167,6 +191,7 @@ export function Editor() {
                 <button
                   className="scene-card"
                   key={s.id}
+                  ref={i === index ? selectedCard : null}
                   aria-current={i === index ? 'true' : undefined}
                   onClick={() => select(scenes, i)}
                 >
@@ -235,10 +260,12 @@ export function Editor() {
               <span>
                 장면 {ordinal(index)} <b>/ {ordinal(scenes.length - 1)}</b>
               </span>
+              <span title="전체 영상에서 0부터 센 프레임 번호">프레임 <b ref={frameNumber} /></span>
               <span>전체 {(total / FPS).toFixed(1)}초</span>
             </div>
           </section>
           <Inspector
+            sceneInfo={{ previous: scenes[index - 1], index, count: scenes.length }}
             pause={() => player.current?.pause()}
             key={scene.id}
             seek={(frame) => setJump({ frame: sceneStart(scenes, index) + frame })}

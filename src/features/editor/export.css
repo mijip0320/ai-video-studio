@@ -1,0 +1,223 @@
+.actions .export-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.actions .export-trigger:hover { background: #dcf9c0; }
+.export-dialog, .export-status {
+  background: #fffefa;
+  border: 1px solid #d5dfd0;
+  border-radius: 16px;
+  color: #1c3829;
+  box-shadow: 0 16px 54px #0c261d29;
+  width: min(420px, 94vw);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.export-dialog {
+  --inset: 22px;
+  padding: 0;
+  overflow: hidden;
+  max-height: calc(100dvh - 20px);
+}
+.export-dialog form {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  max-height: calc(100dvh - 24px);
+}
+.export-dialog header {
+  padding: 18px var(--inset) 14px;
+  border-bottom: 1px solid #e1e7dd;
+}
+.export-dialog header p {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.export-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 12px;
+  padding: 16px var(--inset);
+}
+.export-dialog footer {
+  border-top: 1px solid #e1e7dd;
+  padding: 14px var(--inset) 18px;
+}
+.export-dialog footer p[role="alert"] {
+  margin: 0 0 8px;
+  max-height: 16dvh;
+  overflow: auto;
+}
+.export-dialog::backdrop { background: #0f241d91; }
+.export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.export-dialog h2 { font-size: 21px; }
+.export-close {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 1;
+  border: 0;
+  padding: 3px 6px;
+  background: transparent;
+}
+.export-dialog p, .export-status p, .export-options small {
+  margin: 5px 0 0;
+  color: #55675c;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.export-options {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+.export-options label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid #d5dfd0;
+  border-radius: 10px;
+  padding: 13px;
+}
+.export-options label:has(:checked) {
+  border-color: #487b54;
+  background: #eff8e9;
+  box-shadow: inset 0 0 0 1px #487b54;
+}
+.export-options input { accent-color: #265a3b; margin: 0; }
+.export-options small { display: block; margin: 2px 0 0; }
+.export-options b {
+  margin-left: auto;
+  font: 700 12px ui-monospace, monospace;
+  color: #4e7155;
+}
+.export-name { font-weight: 650; }
+.export-name span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 7px 0;
+  background: white;
+  color: #607363;
+  padding-right: 12px;
+  border: 1px solid #cdd6ca;
+  border-radius: 8px;
+}
+.export-name input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 10px;
+  font-weight: 400;
+  border-radius: 8px;
+}
+.export-action {
+  display: block;
+  background: #28563e;
+  border: 1px solid #28563e;
+  color: white;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  padding: 8px 14px;
+  text-decoration: none;
+  text-align: center;
+}
+.export-dialog .export-action { width: 100%; font-size: 15px; padding: 12px; }
+.export-action:hover { background: #1c402d; }
+.export-status {
+  position: fixed;
+  z-index: 10;
+  top: 75px;
+  right: clamp(12px, 3.5vw, 64px);
+  width: min(340px, 100vw - 24px);
+  padding: 18px;
+  max-height: calc(100dvh - 92px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.export-status .counts {
+  margin-top: 15px;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.export-status .counts strong { font-size: 18px; }
+.export-status progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 6px 0 12px;
+  accent-color: #3d784b;
+  background: #e1ebdc;
+}
+.export-status progress::-webkit-progress-bar { background: #e1ebdc; }
+.export-status progress::-webkit-progress-value {
+  background: #3d784b;
+  border-radius: 8px;
+  transition: width 120ms linear;
+}
+.export-status progress::-moz-progress-bar { background: #3d784b; }
+.export-buttons { justify-content: flex-end; margin-top: 16px; }
+.export-dialog [role="alert"], .export-status [role="alert"] { color: #a23721; margin-top: 10px; }
+@media (max-width: 570px) {
+  .topbar { padding: 0 10px; }
+  .actions { gap: 5px; }
+  .actions button { padding-inline: 8px; }
+  .topbar .brand { font-size: 0; gap: 0; }
+  .actions .export-trigger { gap: 4px; }
+}
+@media (max-width: 360px) {
+  .export-trigger svg { display: none; }
+  .export-dialog { --inset: 15px; }
+}
+.export-folder { margin: 16px 0 8px; }
+.export-folder .export-row + .export-row { margin-top: 7px; }
+.export-folder span {
+  flex: 1;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #d5dfd0;
+  border-radius: 8px;
+  background: #f2f5ef;
+  color: #425948;
+  line-height: 1.4;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.export-folder button { flex: none; }
+.export-folder .folder-reset {
+  background: transparent;
+  border: 0;
+  padding: 2px 0;
+  color: #3f704c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 12px;
+}
+@media (max-height: 660px) {
+  .export-dialog { --inset: 16px; }
+  .export-dialog header, .export-dialog footer, .export-body { padding-block: 10px; }
+  .export-dialog h2 { font-size: 18px; }
+  .export-options { gap: 6px; margin-bottom: 12px; }
+  .export-options label { padding: 8px 10px; gap: 9px; }
+  .export-folder { margin-block: 10px 4px; }
+  .export-dialog .export-action { padding-block: 10px; }
+}
+@media (max-height: 560px) and (min-width: 440px) {
+  .export-options span { display: flex; align-items: baseline; gap: 10px; }
+  .export-options small { margin: 0; font-size: 12px; }
+  .export-options label { min-height: 42px; }
+}

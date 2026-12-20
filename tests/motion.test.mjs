@@ -151,3 +151,31 @@ test('jump raises both short paws together without changing their length', async
     assert.notEqual(landed[i][2], peak[i][2])
   }
 })
+
+test('the dialog preview uses the edited action at its real scene offset without changing the original', async () => {
+  const { MotionMonitor } = await load('features/editor/MotionMonitor.tsx')
+  const { timeline, motionsOf, withMotions } = await load('project/motion.ts')
+  const saved = structuredClone(scene)
+  const actions = motionsOf(scene.character)
+  actions[1] = { ...actions[1], speed: 1.8, flip: true, position: 'left', size: 125,
+    frames: 60, repeats: 2, bubble: '편집 중' }
+  const draft = { ...scene, character: withMotions(scene.character, actions) }
+  function preview(target, original) {
+    const slot = timeline(target.durationInFrames, motionsOf(target.character))[1]
+    const markup = renderToStaticMarkup(createElement(MotionMonitor, {
+      scene: target, sceneInfo: { index: 2, count: 4, previous: example.scenes[1] },
+      slot, invalid: false, original,
+    }))
+    const clip = motionAt(target, slot.start + Math.floor(slot.length / 2))
+    assert.ok(markup.includes(renderToStaticMarkup(createElement(Otter, clip))))
+    return markup
+  }
+  const edited = preview(draft, false)
+  assert.match(edited, /왼쪽 · 1.8배 · 125%/)
+  assert.match(edited, /편집 중/)
+  assert.match(edited, /max="59"/)
+  const original = preview(scene, true)
+  assert.match(original, /코드 5번째 줄/)
+  assert.doesNotMatch(original, /편집 중/)
+  assert.deepEqual(scene, saved)
+})

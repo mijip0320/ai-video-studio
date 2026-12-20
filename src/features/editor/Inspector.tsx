@@ -1,3 +1,4 @@
+import type { SceneInfo } from './MotionMonitor'
 import { FPS, layoutNames, type Scene } from '../../project/model'
 import { minimumDuration, motionsOf } from '../../project/motion'
 import { MotionEditor } from './MotionEditor'
@@ -6,11 +7,12 @@ type Props = {
   pause: () => void
   seek: (frame: number) => void
   scene: Scene
+  sceneInfo: SceneInfo
   update: (patch: Partial<Scene>) => void
   setPoster: () => void
 }
 
-export function Inspector({ scene, update, setPoster, seek, pause }: Props) {
+export function Inspector({ sceneInfo, scene, update, setPoster, seek, pause }: Props) {
   const character = scene.character
   const minLength = Math.max(FPS, minimumDuration(motionsOf(character)))
   const patchCharacter = (patch: Partial<Scene['character']>) =>
@@ -103,7 +105,7 @@ export function Inspector({ scene, update, setPoster, seek, pause }: Props) {
         </label>
         {character.visible && (
           <>
-            <MotionEditor scene={scene} setCharacter={character => update({ character })} pause={pause} seek={seek} />
+            <MotionEditor sceneInfo={sceneInfo} scene={scene} setCharacter={character => update({ character })} pause={pause} seek={seek} />
             <label>
               장면 기본 말풍선
               <textarea

@@ -39,6 +39,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.6.0
         version: 4.7.0(supports-color@8.1.1)(vite@6.4.6(@types/node@26.6.12)(terser@5.51.4))
+      client-zip:
+        specifier: 2.5.1
+        version: 2.5.1
       typescript:
         specifier: ~5.9.0
         version: 5.9.3

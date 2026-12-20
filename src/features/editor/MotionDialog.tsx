@@ -1,8 +1,9 @@
+import { MotionMonitor, type SceneInfo } from './MotionMonitor'
 import { useEffect, useRef, useState } from 'react'
 import { FPS, type Scene } from '../../project/model'
 import {
   accessories, clipAt, effectNames, faceNames, groups, minimumDuration,
-  motionsOf, motionSchema, poseNames, positions, resolveMotion, timeline, type Motion,
+  motionsOf, motionSchema, poseNames, positions, resolveMotion, timeline, withMotions, type Motion,
 } from '../../project/motion'
 import { Otter } from '../../video/Otter'
 import './motion-dialog.css'
@@ -26,9 +27,9 @@ export function ExpressionFields({ motion, edit }: FieldsProps) {
   )
 }
 
-type PreviewProps = { scene: Scene; motion: Motion; length: number; first: boolean; expanded?: boolean }
+type PreviewProps = { scene: Scene; motion: Motion; length: number; first: boolean }
 
-export function MotionPreview({ scene, motion, length, first, expanded }: PreviewProps) {
+export function MotionPreview({ scene, motion, length, first }: PreviewProps) {
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [frame, setFrame] = useState(playing ? 0 : Math.floor(length / 2))
   useEffect(() => {
@@ -38,9 +39,9 @@ export function MotionPreview({ scene, motion, length, first, expanded }: Previe
   }, [playing, length])
   const clip = clipAt(scene, motion, frame, length, first)
   return (
-    <div className={expanded ? 'motion-preview expanded' : 'motion-preview'}>
-      <div className={`preview-otter align-${clip.position}`}>
-        <div style={{ width: clip.size * (expanded ? .65 : .76) + '%' }}><Otter {...clip} /></div>
+    <div className="motion-preview">
+      <div className="preview-otter">
+        <div style={{ width: clip.size * .76 + '%' }}><Otter {...clip} /></div>
       </div>
       <div className="motion-summary">
         <strong>{poseNames[clip.pose]}</strong>
@@ -49,7 +50,6 @@ export function MotionPreview({ scene, motion, length, first, expanded }: Previe
           {playing ? '동작 멈춤' : '동작 재생'}
         </button>
       </div>
-      {expanded && clip.speech && <p>{clip.speech}</p>}
     </div>
   )
 }
@@ -79,15 +79,18 @@ const library = { '전체': Object.values(groups).flat(), ...groups }
 type Category = keyof typeof library
 type DialogProps = {
   scene: Scene
+  sceneInfo: SceneInfo
   index: number
   close: () => void
   apply: (motions: Motion[]) => void
 }
 
-export function MotionDialog({ scene, index, close, apply }: DialogProps) {
+export function MotionDialog({ sceneInfo, scene, index, close, apply }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const motions = motionsOf(scene.character)
   const adding = index === motions.length
+  const [pane, setPane] = useState<'library' | 'settings'>(adding ? 'library' : 'settings')
+  const [original, setOriginal] = useState(false)
   const [category, setCategory] = useState<Category>('전체')
   const [draft, setDraft] = useState<Motion>(() => {
     if (!adding) return motions[index]
@@ -96,7 +99,10 @@ export function MotionDialog({ scene, index, close, apply }: DialogProps) {
     return { pose: candidates.find(pose => !used.includes(pose)) ?? 'auto' }
   })
   const [seconds, setSeconds] = useState(draft.frames ? String(draft.frames / FPS) : '')
-  const edit = (patch: Partial<Motion>) => setDraft(m => ({ ...m, ...patch }))
+  function edit(patch: Partial<Motion>) {
+    setOriginal(false)
+    setDraft(m => ({ ...m, ...patch }))
+  }
   useEffect(() => {
     const node = dialog.current!
     node.showModal()
@@ -118,6 +124,8 @@ export function MotionDialog({ scene, index, close, apply }: DialogProps) {
       ? '반복 구간이 너무 짧아요. 시간을 늘리거나 반복 횟수를 줄여주세요.' : ''
   const unused = scene.durationInFrames - slots[slots.length - 1].end
   const length = error ? FPS : slot.length
+  const previewScene = original ? scene : { ...scene, character: withMotions(scene.character, list) }
+  const previewSlot = original ? timeline(scene.durationInFrames, motions)[index] : slot
   const mode = draft.bubble === undefined ? 'scene' : 'own'
 
   return (
@@ -129,7 +137,14 @@ export function MotionDialog({ scene, index, close, apply }: DialogProps) {
         </div>
         <button type="button" onClick={close} aria-label="닫기">×</button>
       </header>
-      <div className="motion-body">
+      <div className="motion-body" data-pane={pane}>
+        <MotionMonitor scene={previewScene} sceneInfo={sceneInfo} slot={previewSlot}
+          invalid={!!error && !original} original={original}
+          compare={adding ? undefined : () => setOriginal(value => !value)} />
+        <div className="motion-panes" role="group" aria-label="편집 영역">
+          <button type="button" aria-pressed={pane === 'library'} onClick={() => setPane('library')}>동작 선택</button>
+          <button type="button" aria-pressed={pane === 'settings'} onClick={() => setPane('settings')}>상세 설정</button>
+        </div>
         <section className="motion-library" aria-label="동작 라이브러리">
           <div className="library-tabs">
             {(Object.keys(library) as Category[]).map(k => (
@@ -145,13 +160,11 @@ export function MotionDialog({ scene, index, close, apply }: DialogProps) {
           </div>
         </section>
         <section className="motion-controls" aria-label="선택한 동작 설정">
-          <MotionPreview key={[draft.pose, length, draft.repeats].join('/')} scene={scene}
-            motion={motion} length={length} first={index === 0} expanded />
           <ExpressionFields motion={draft} edit={edit} />
           <div className="motion-fields">
             <label>재생 시간 (초)
               <input type="number" min="0.2" max="60" step="0.1" placeholder={`자동 · ${(length / FPS).toFixed(2)}`}
-                value={seconds} onChange={e => setSeconds(e.target.value)} />
+                value={seconds} onChange={e => { setOriginal(false); setSeconds(e.target.value) }} />
             </label>
             <label>구간 반복
               <select value={draft.repeats ?? 1} onChange={e => edit({ repeats: Number(e.target.value) })}>
@@ -203,7 +216,7 @@ export function MotionDialog({ scene, index, close, apply }: DialogProps) {
         )}
         <button type="button" onClick={close}>취소</button>
         <button type="button" className="apply-motion" disabled={!!error} onClick={() => apply(list)}>
-          {adding ? '추가하기' : '적용하기'}
+          {adding ? '추가하기' : original ? '편집본 적용하기' : '적용하기'}
         </button>
       </footer>
     </dialog>

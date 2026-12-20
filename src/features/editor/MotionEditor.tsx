@@ -1,3 +1,4 @@
+import type { SceneInfo } from './MotionMonitor'
 import { useState } from 'react'
 import { FPS, type Scene } from '../../project/model'
 import {
@@ -8,12 +9,13 @@ import { MotionDialog, MotionPreview, ExpressionFields } from './MotionDialog'
 
 type Props = {
   scene: Scene
+  sceneInfo: SceneInfo
   setCharacter: (value: Scene['character']) => void
   pause: () => void
   seek: (frame: number) => void
 }
 
-export function MotionEditor({ scene, setCharacter, pause, seek }: Props) {
+export function MotionEditor({ sceneInfo, scene, setCharacter, pause, seek }: Props) {
   const motions = motionsOf(scene.character)
   const [selected, setSelected] = useState(0)
   const index = Math.min(selected, motions.length - 1)
@@ -89,7 +91,7 @@ export function MotionEditor({ scene, setCharacter, pause, seek }: Props) {
       <ExpressionFields motion={active} edit={edit} />
       <button type="button" className="motion-detail" onClick={() => open(index)}>동작 상세 설정</button>
       {dialogIndex !== null && (
-        <MotionDialog scene={scene} index={dialogIndex} close={() => setDialogIndex(null)}
+        <MotionDialog sceneInfo={sceneInfo} scene={scene} index={dialogIndex} close={() => setDialogIndex(null)}
           apply={list => save(list, dialogIndex)} />
       )}
       <p className="motion-hint">
